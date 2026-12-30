@@ -67,6 +67,8 @@ body.gd #radio{top:120px}body.gd #toast{top:124px}
 @media(orientation:portrait){.touch #sub{width:90vw;bottom:230px}.touch #note1{max-width:80vw;top:160px}.touch #use{top:220px}}
 
 #race{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:baseline;gap:20px;font:400 26px/1 var(--f);background:#0e1417a8;padding:9px 20px 8px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}#race b{font:400 42px/1 var(--f);color:var(--y)}#race i{font:400 19px/1 var(--f);font-style:normal;margin-left:2px}.touch #race{top:6px;font-size:16px;gap:12px;padding:5px 12px}.touch #race b{font-size:25px}.touch #race i{font-size:12px}
+
+body:not(.touch) #tl{max-width:min(46vw,460px,calc(50vw - 225px))}
 </style></head><body data-m="load"><canvas id="gl"></canvas>
 <div id="hud"><div id="tl"><div id="task"></div></div><div id="tr"><div id="cash">$0</div><div id="dcash"></div></div>
 <div id="bl"><canvas id="map" width="264" height="264"></canvas><div id="bars"><label>You</label><div class="b"><i id="hp"></i></div><label>Car</label><div class="b"><i id="car"></i></div><div id="crew"></div></div></div>
@@ -34005,7 +34007,7 @@ function worldMats() {
         mG.onBeforeCompile = s => {
             Object.assign(s.uniforms, { tCol: { value: TEXA.c }, tNrm: { value: TEXA.n }, tRd: { value: W.roadTex }, uB: { value: new V4(W.x0, W.z0, W.w, W.d) }, uNight: U.night }, WU, TLU);
             const RD = RB ? '#define RIB\nvarying vec4 vO;' : '';
-            s.vertexShader = inj(inj(s.vertexShader, '#include <common>', '#include <common>\n' + (RB ? 'attribute vec3 aO;varying vec4 vO;' : '') + 'varying vec3 vW;'), '#include <begin_vertex>', '#include <begin_vertex>\nvW=position;' + (RB ? 'vO=aO;' : ''));
+            s.vertexShader = inj(inj(s.vertexShader, '#include <common>', '#include <common>\n' + (RB ? 'attribute vec4 aO;varying vec4 vO;' : '') + 'varying vec3 vW;'), '#include <begin_vertex>', '#include <begin_vertex>\nvW=position;' + (RB ? 'vO=aO;' : ''));
             let f = inj(s.fragmentShader, '#include <common>', '#include <common>\n' + RD + 'precision highp sampler2DArray;uniform sampler2DArray tCol,tNrm;uniform sampler2D tRd;uniform vec4 uB,uTP;uniform vec2 uTF;varying vec3 vW;float gR,gPd,gOn;vec2 gRp;vec3 gN;' + NOISE + WETF + BUMP + `vec3 two(float L,vec2 q){return mix(texture(tCol,vec3(q,L)).rgb,texture(tCol,vec3(q.yx*.37+.3,L)).rgb,.42);}`);
             f = inj(f, '#include <map_fragment>', `vec2 P=vW.xz;vec4 r=texture(tRd,(P-uB.xy)/uB.zw);float d=r.x,hw=r.y,nd=r.z,gr=r.w;
    #ifdef RIB
