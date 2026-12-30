@@ -66,7 +66,7 @@ body.gd #radio{top:120px}body.gd #toast{top:124px}
 .touch #logo{font-size:clamp(46px,10vw,120px);line-height:.92}.touch #tag{font-size:17px;margin-bottom:12px}.touch #logo2{font-size:clamp(34px,8vw,84px)}.touch #note{font-size:12px}
 @media(orientation:portrait){.touch #sub{width:90vw;bottom:230px}.touch #note1{max-width:80vw;top:160px}.touch #use{top:220px}}
 
-#race{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:baseline;gap:20px;font:400 26px/1 var(--f);background:#0e1417a8;padding:9px 20px 8px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}#race b{font:400 42px/1 var(--f);color:var(--y)}#race i{font:400 19px/1 var(--f);font-style:normal;margin-left:2px}.touch #race{top:6px;font-size:16px;gap:12px;padding:5px 12px}.touch #race b{font-size:25px}.touch #race i{font-size:12px}
+#race{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:baseline;gap:20px;font:400 26px/1 var(--f);background:#0e1417a8;padding:9px 20px 8px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}#race b{font:400 42px/1 var(--f);color:var(--y)}#race i{font:400 19px/1 var(--f);font-style:normal;margin-left:2px}#race .turn{color:var(--y)}.touch #race{top:6px;font-size:16px;gap:12px;padding:5px 12px}.touch #race b{font-size:25px}.touch #race i{font-size:12px}
 
 body:not(.touch) #tl{max-width:min(46vw,460px,calc(50vw - 225px))}
 
@@ -35265,7 +35265,7 @@ function city() {
         const h = house(15, 9, 'home', { fl: 2 });
         addBox(q[0], q[1], 7.6, 4.6, b.a, b.y - 1, b.y + h);
         setM(b.x, b.y, b.z, b.a);
-        for (const [u, v] of [[-9, 3], [7, 1], [0, 5]]) {
+        for (const [u, v] of [[-9, 3], [7, 1], [-4.5, 7]]) {
             prop('dumpster', u, v, { ry: R1(-.6, .6), c: [.12, .13, .15] });
             const c = b.L(u, v);
             addBox(c[0], c[1], 1, .6, b.a, b.y, b.y + 1.3, { low: 1 });
@@ -36811,7 +36811,7 @@ function loopRails() {
             end();
         }
     }
-    const R = MAP.loop.map(n => W.nodes[n]);
+    const R = RACE.nodes().map(n => W.nodes[n]);
     let last = -9;
     for (let i = 2; i < R.length - 2; i++) {
         const N = R[i], A = R[i - 1], C = R[i + 1];
@@ -42175,39 +42175,73 @@ const HUS = { T: 12, c: null, n: 0, run: 0,
         }
     } };
 const RACE = { on: 0, hold: 0, P: null,
+    BACK: [1464, 39, 14, 38, 1653, 1654, 1655, 1410, 1411, 1412, 1413, 1414, 1245, 1460, 795, 797, 787, 788, 789, 792, 793, 1459, 1539, 1537, 1540, 1567, 1568, 1569, 1148, 1149, 1150, 1151, 1147, 185, 1012, 1013, 181, 236, 1455, 234, 228, 229, 230, 79, 80, 81, 82, 78, 83, 1456, 1457, 1458, 1558, 1767, 1766, 1769, 1768, 1759, 1758, 1757, 1756, 295, 300, 298, 301, 302, 303, 1607, 1228, 1801, 1802, 1543, 1544, 1542, 1476, 461, 462, 460, 463, 464, 465, 466, 467, 468, 469, 1472, 546],
+    nodes: () => [...MAP.loop.slice(0, 551), ...RACE.BACK],
     build() {
-        const F = W.hillF || [], at = new Map(F.map((n, i) => [n, i])), L = [];
-        MAP.loop.forEach((n, i) => { if (i) {
-            const a = at.get(MAP.loop[i - 1]), b = at.get(n);
+        const F = W.hillF || [], at = new Map(F.map((n, i) => [n, i])), L = [], PRE = 64;
+        RACE.nodes().forEach((n, i, N) => { if (i) {
+            const a = at.get(N[i - 1]), b = at.get(n);
             if (a !== undefined && b !== undefined && Math.abs(a - b) < 9)
                 for (let k = a + Math.sign(b - a); k != b && b != a; k += Math.sign(b - a))
                     L.push(F[k]);
         } L.push(n); });
-        const P = [];
-        let s = 0;
-        L.forEach((n, i) => { const N = W.nodes[n]; if (i) {
-            const Q = P[P.length - 1];
-            const d = hyp(N.x - Q.x, N.z - Q.z);
-            if (d < .5)
-                return;
-            s += d;
-        } P.push({ x: N.x, z: N.z, s }); });
-        const n = P.length;
-        for (let i = 0; i < n; i++) {
-            const A = P[(i - 1 + n) % n], B = P[(i + 1) % n], C = P[i], a = Math.atan2(C.x - A.x, C.z - A.z), b = Math.atan2(B.x - C.x, B.z - C.z), l = Math.min(60, Math.max(6, (hyp(C.x - A.x, C.z - A.z) + hyp(B.x - C.x, B.z - C.z)) / 2));
-            const l2 = hyp(B.x - A.x, B.z - A.z) || 1;
-            C.dx = (B.x - A.x) / l2;
-            C.dz = (B.z - A.z) / l2;
-            C.hw = onRoad(C.x, C.z).e.hw;
-            C.v = Math.min(66, Math.sqrt(12.5 * l / Math.max(.004, Math.abs(wrap(b - a)))));
+        const C = [];
+        for (const n of L) {
+            const N = W.nodes[n], Q = C[C.length - 1];
+            if (!Q || hyp(N.x - Q.x, N.z - Q.z) >= .5)
+                C.push({ x: N.x, z: N.z, n });
         }
-        for (let i = n - 2; i >= 0; i--)
+        const n = C.length;
+        C.forEach((c, i) => { const A = C[(i - 1 + n) % n], B = C[(i + 1) % n], a = Math.atan2(c.x - A.x, c.z - A.z), b = Math.atan2(B.x - c.x, B.z - c.z), t = Math.abs(wrap(b - a)), l = Math.min(t > .7 ? 24 : 60, Math.max(6, (hyp(c.x - A.x, c.z - A.z) + hyp(B.x - c.x, B.z - c.z)) / 2)), l2 = hyp(B.x - A.x, B.z - A.z) || 1; c.dx = (B.x - A.x) / l2; c.dz = (B.z - A.z) / l2; c.v = Math.min(66, Math.sqrt(12.5 * l / Math.max(.004, t))); });
+        const a0 = C.findIndex(c => c.n == 1019), D = [];
+        for (let i = 0; i < n; i++) {
+            const A = C[(a0 + i) % n], B = C[(a0 + i + 1) % n], l = hyp(B.x - A.x, B.z - A.z), m = Math.max(1, Math.ceil(l / 12));
+            D.push(A);
+            for (let k = 1; k < m; k++)
+                D.push({ x: mix(A.x, B.x, k / m), z: mix(A.z, B.z, k / m), dx: (B.x - A.x) / l, dz: (B.z - A.z) / l, v: 66 });
+        }
+        for (const p of D)
+            p.hw = onRoad(p.x, p.z).e.hw;
+        const q = [];
+        let r = 0, k = D.length - 1;
+        while (r < PRE) {
+            const A = D[k], B = D[(k + 1) % D.length];
+            r += hyp(B.x - A.x, B.z - A.z);
+            q.unshift(A);
+            k--;
+        }
+        const e = [D[0]];
+        r = 0;
+        for (let i = 1; r < 90; i++) {
+            r += hyp(D[i].x - D[i - 1].x, D[i].z - D[i - 1].z);
+            e.push(D[i]);
+        }
+        let s = 0;
+        const P = [...q, ...D, ...e].map((p, i, Z) => { if (i)
+            s += hyp(p.x - Z[i - 1].x, p.z - Z[i - 1].z); return Object.assign(Object.assign({}, p), { s }); });
+        for (let i = P.length - 2; i >= 0; i--)
             P[i].v = Math.min(P[i].v, Math.sqrt(P[i + 1].v ** 2 + 2 * 8.5 * (P[i + 1].s - P[i].s)));
         RACE.P = P;
-        RACE.L = s;
-        RACE.at0 = [P[0].x, P[0].z];
+        RACE.S0 = P[q.length].s;
+        RACE.L = P[q.length + D.length].s;
+        RACE.at0 = [D[0].x, D[0].z];
+        RACE.LN = q.length;
+        const hd = (i, d) => { let k = i; while (P[k + Math.sign(d)] && Math.abs(P[k].s - P[i].s) < Math.abs(d))
+            k += Math.sign(d); return Math.atan2(P[k].dx, P[k].dz); };
+        RACE.T = [];
+        let best = null;
+        P.forEach((p, i) => { const t = wrap(hd(i, 32) - hd(i, -32)); if (Math.abs(t) > .85) {
+            if (!best || Math.abs(t) > Math.abs(best.t))
+                best = { s: p.s, t };
+        }
+        else if (best) {
+            RACE.T.push(best);
+            best = null;
+        } });
     },
-    arch() { RACE.build(); const p = RACE.P[2], a = Math.atan2(-p.dx, -p.dz), w = p.hw + 1.6, y = groundH(p.x, p.z), g = new THREE.Group(); g.position.set(p.x, y, p.z); g.rotation.y = a; const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d'); for (let i = 0; i < 64; i++)
+    grid(c, d, side) { const P = RACE.P, s = RACE.S0 - d; let i = 0; while (P[i + 1].s < s)
+        i++; const A = P[i], B = P[i + 1], k = (s - A.s) / (B.s - A.s), l = B.s - A.s, dx = (B.x - A.x) / l, dz = (B.z - A.z) / l; c.put(mix(A.x, B.x, k) - dz * side, mix(A.z, B.z, k) + dx * side, Math.atan2(-dx, -dz)); return i; },
+    arch() { RACE.build(); const p = RACE.P[RACE.LN], a = Math.atan2(-p.dx, -p.dz), w = p.hw + 1.6, y = groundH(p.x, p.z), g = new THREE.Group(); g.position.set(p.x, y, p.z); g.rotation.y = a; const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d'); for (let i = 0; i < 64; i++)
         for (let j = 0; j < 8; j++) {
             x.fillStyle = (i + j) % 2 ? '#f4f2ea' : '#101010';
             x.fillRect(i * 16, j * 16, 16, 16);
@@ -42246,8 +42280,8 @@ const RACE = { on: 0, hold: 0, P: null,
             if (c.town && c.p.distanceTo(JUNK.p) < 130)
                 c.remove();
         const D = [['v10', [.62, .015, .012], 'Donna'], ['v10', [.60, .61, .63], 'Captain Low'], ['gtr', [.15, .010, .19], 'Big Mo']];
-        RACE.r = D.map(([k, col, n], j) => { const c = new Car(k, { c: col, hp: 900, dirt: .05 }); c.boost = 1; c.race = { i: 0, s: 0, n, k: [.97, .93, 1.0][j], o: 0 }; c.driver = { team: 'civ' }; hollow(c); RACE.place(c, 3 - (j >> 1) * 2, j % 2 ? 1.9 : -1.9); return c; });
-        RACE.place(JUNK, 0, 1.9);
+        RACE.r = D.map(([k, col, n], j) => { const c = new Car(k, { c: col, hp: 900, dirt: .05 }); c.boost = 1; c.race = { i: 0, s: 0, n, k: [.97, .93, 1.0][j], o: 0 }; c.driver = { team: 'civ' }; hollow(c); c.race.i = RACE.grid(c, j < 2 ? 7 : 17, j % 2 ? 1.9 : -1.9); return c; });
+        RACE.me.i = RACE.grid(JUNK, 17, 1.9);
         JUNK.in = { t: 0, b: 0, s: 0, h: 1 };
         G.cut = true;
         G.cya = undefined;
@@ -42255,7 +42289,7 @@ const RACE = { on: 0, hold: 0, P: null,
         if (JUNK.nos !== undefined)
             JUNK.nos = 1;
         SND.music('rock');
-        goal(null, 'The Coastie Loop. One lap, 8.4 km');
+        goal(null, `One full lap, ${((RACE.L - RACE.S0) / 1000).toFixed(1)} km`);
         run_((function* () { RACE.say('rc1'); yield 1.6; for (const n of ['3', '2', '1']) {
             HUD.big(n, '');
             SND.play('ui', 1);
@@ -42271,8 +42305,8 @@ const RACE = { on: 0, hold: 0, P: null,
             c.aband = 1;
         } RACE.r = []; JOB.goal = null; },
     quit(t) { RACE.stop(); HUD.toast(t); SND.music(null); radio(); run_((function* () { yield 1; offer(); })()); },
-    finish() { const p = RACE.pos(), t = RACE.t, w = [0, 2500, 1000, 400, 0][p], b = SAVE.lap; const best = !b || t < b; if (best)
-        SAVE.lap = t; SAVE.races = (SAVE.races || 0) + 1; store(); RACE.stop(); if (w)
+    finish() { const p = RACE.pos(), t = RACE.t, w = [0, 2500, 1000, 400, 0][p], b = SAVE.lap2; const best = !b || t < b; if (best)
+        SAVE.lap2 = t; SAVE.races = (SAVE.races || 0) + 1; store(); RACE.stop(); if (w)
         cash(w); HUD.big(p == 1 ? 'First!' : ['', '', 'Second', 'Third', 'Last'][p], `${RACE.fmt(t)}${best ? ', your best lap' : `, best ${RACE.fmt(b)}`}${w ? `. +$${w}` : ''}`); p == 1 ? RACE.say('rc3', 'rc4') : RACE.say('rc5', 'rc6'); if (p == 1)
         for (const c of CREW)
             if (c.on)
@@ -42307,13 +42341,14 @@ const RACE = { on: 0, hold: 0, P: null,
                     pa.push([P[k].x, P[k].z]);
             HUD.path = pa;
         }
-        if (m.i >= P.length - 2 && RACE.L - m.s < 9) {
+        if (m.s >= RACE.L) {
             RACE.finish();
             return;
         }
+        const tn = RACE.T.find(q => q.s > m.s + 4 && q.s - m.s < clamp(JUNK.sp * 4.5, 90, 220)), turn = tn ? `<span class="turn">${tn.t > 0 ? '&#8592; Left' : 'Right &#8594;'} ${Math.round((tn.s - m.s) / 10) * 10} m</span>` : '';
         const e = el('race'), p = RACE.pos();
         e.hidden = false;
-        const h = `<b>${p}<i>${['', 'st', 'nd', 'rd', 'th'][p]}</i></b><span>${RACE.fmt(RACE.t)}</span><span>${((RACE.L - m.s) / 1000).toFixed(1)} km to go</span>`;
+        const h = `<b>${p}<i>${['', 'st', 'nd', 'rd', 'th'][p]}</i></b><span>${RACE.fmt(RACE.t)}</span><span>${(Math.max(0, RACE.L - m.s) / 1000).toFixed(1)} km to go</span>${turn}`;
         if ((RACE.ht = (RACE.ht || 0) - dt) < 0) {
             RACE.ht = .1;
             e.innerHTML = h;
@@ -42330,7 +42365,7 @@ const RACE = { on: 0, hold: 0, P: null,
             return;
         }
         RACE.seek(o, c.p.x, c.p.z);
-        if (o.i >= P.length - 2) {
+        if (o.s >= RACE.L) {
             o.fin = 1;
             return;
         }
@@ -43033,8 +43068,11 @@ function pathTo(x, z, X, Z) {
             o.push(f.p);
         }
     }
-    if (B)
-        o.push(B.road, B.gate);
+    if (B) {
+        if (A || hyp(x - B.gate[0], z - B.gate[1]) > hyp(B.road[0] - B.gate[0], B.road[1] - B.gate[1]) + .3)
+            o.push(B.road);
+        o.push(B.gate);
+    }
     o.push([X, Z]);
     return o;
 }
