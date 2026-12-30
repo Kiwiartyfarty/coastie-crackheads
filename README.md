@@ -1,7 +1,9 @@
 # Coastie Crackheads
 
-One loud V10. Three louder friends. All of Orewa to win back. A browser game.
+Version 2.9
 
-For adults: strong language and gun violence.
+One loud V10. One 1,000 horsepower Skyline. Three louder friends. All of Orewa to win back. A browser game.
+
+For adults: strong language, drug jokes and gun violence.
 
 Map data © OpenStreetMap contributors (ODbL). Heights: Terrain Tiles.
